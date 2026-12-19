@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>StudyAnyway</title>
+  <style>
+    :root {
+      --bg: #0c1422;
+      --surface: #162235;
+      --surface-2: #1e2d44;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef4ff;
+      --muted: #9fb0c9;
+      --cyan: #14b8c9;
+      --red: #f04862;
+      --amber: #f5a614;
+      --purple: #6b68f0;
+      --blue: #3b7cf5;
+      --slot-gray: #2b3648;
+      --radius: 18px;
+      --gap: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding:
+        calc(10px + env(safe-area-inset-top))
+        calc(12px + env(safe-area-inset-right))
+        calc(10px + env(safe-area-inset-bottom))
+        calc(12px + env(safe-area-inset-left));
+      gap: var(--gap);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .topbar-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .welcome {
+      background: linear-gradient(135deg, #27255c, #182844);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+      max-height: 120px;
+      opacity: 1;
+      transition: max-height 0.45s ease, opacity 0.35s ease, padding 0.45s ease, margin 0.45s ease, border-width 0.45s ease;
+    }
+
+    .welcome.hidden {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-top: calc(-1 * var(--gap));
+      border-width: 0;
+      pointer-events: none;
+    }
+
+    .welcome-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+
+    .sq-btn {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--slot-gray);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 4px;
+      transition: transform 0.08s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .sq-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .sq-btn .icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .sq-btn .label {
+      font-size: 0.65rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .btn-vol { background: var(--blue); }
+    .btn-play { background: var(--cyan); color: #062028; }
+    .btn-play.playing { background: var(--red); color: #fff; }
+    .btn-speed { background: var(--amber); color: #241600; }
+    .btn-voice { background: var(--purple); }
+
+    .sq-btn:disabled,
+    .sq-btn.is-disabled {
+      filter: grayscale(1);
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .slot-num {
+      color: rgba(238, 244, 255, 0.72);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .card {
+      flex: 1 1 auto;
+      min-height: 190px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      flex: 1 1 auto;
+      width: 100%;
+      resize: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 12px;
+      font-size: 1rem;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .bottom-nav .active {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <span>StudyAnyway</span>
+      <span class="topbar-sub" id="status-text">Kész · 1.0x</span>
+    </header>
+
+    <section class="welcome" id="welcome-banner">
+      <div>
+        <div class="welcome-title">Üdv a StudyAnyway-ben!</div>
+        <div class="welcome-badge">PWA · TTS Tanulássegítő</div>
+      </div>
+      <span class="topbar-sub">×</span>
+    </section>
+
+    <!-- Felső 5 négyzet gomb: Hangerő -, Hangerő +, Indít/Állj, Sebesség -, Sebesség + -->
+    <div class="grid-5" aria-label="Lejátszás vezérlők">
+      <button class="sq-btn btn-vol is-disabled" id="vol-down" type="button" disabled title="Később">
+        <span class="icon">🔉</span>
+        <span class="label">Vol -</span>
+      </button>
+      <button class="sq-btn btn-vol is-disabled" id="vol-up" type="button" disabled title="Később">
+        <span class="icon">🔊</span>
+        <span class="label">Vol +</span>
+      </button>
+      <button class="sq-btn btn-play" id="toggle-play" type="button" aria-pressed="false">
+        <span class="icon" id="play-icon">▶</span>
+        <span class="label" id="play-label">Indít</span>
+      </button>
+      <button class="sq-btn btn-speed" id="speed-down" type="button">
+        <span class="icon">⏪</span>
+        <span class="label">Lassít</span>
+      </button>
+      <button class="sq-btn btn-speed" id="speed-up" type="button">
+        <span class="icon">⏩</span>
+        <span class="label">Gyorsít</span>
+      </button>
+    </div>
+
+    <!-- Központi tartalomkártya -->
+    <main class="card">
+      <div class="card-meta">
+        <span>Tananyag · Szöveg / Képlet / Kép</span>
+        <span id="rate-label">Sebesség: 1.0x</span>
+      </div>
+      <textarea id="szoveg" placeholder="Írd vagy másold ide a felolvasandó tananyagot...">A relativitáselmélet alapján a tömeg és az energia egyenértékűek. 10 dkg anyagból hatalmas energia szabadulhat fel.</textarea>
+    </main>
+
+    <!-- Kártya alatti sor: 1, 2, Hangok (még funkció nélkül), 3, 4 -->
+    <div class="grid-5">
+      <button class="sq-btn" type="button" disabled><span class="slot-num">1</span></button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">2</span></button>
+      <button class="sq-btn btn-voice is-disabled" id="voice-btn" type="button" disabled title="Később">
+        <span class="icon">🎙</span>
+        <span class="label">Hangok</span>
+      </button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">3</span></button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">4</span></button>
+    </div>
+
+    <!-- Alsó szürke sor: 5, 6, 7, 8, 9 -->
+    <div class="grid-5">
+      <button class="sq-btn" type="button" disabled><span class="slot-num">5</span></button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">6</span></button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">7</span></button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">8</span></button>
+      <button class="sq-btn" type="button" disabled><span class="slot-num">9</span></button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Nézetek">
+      <span class="active">Tanulás</span>
+      <span>Könyvtár</span>
+      <span>Ismétlés</span>
+      <span>Profil</span>
+    </nav>
+  </div>
+
+  <script>
+    const MIN_RATE = 0.5;
+    const MAX_RATE = 2.0;
+    const STEP_RATE = 0.1;
+
+    let rate = 1.0;
+    let isPlaying = false;
+    let welcomeTimer = null;
+
+    const welcomeEl = document.getElementById("welcome-banner");
+    const toggleBtn = document.getElementById("toggle-play");
+    const playIcon = document.getElementById("play-icon");
+    const playLabel = document.getElementById("play-label");
+    const speedDownBtn = document.getElementById("speed-down");
+    const speedUpBtn = document.getElementById("speed-up");
+    const rateLabel = document.getElementById("rate-label");
+    const statusText = document.getElementById("status-text");
+    const textArea = document.getElementById("szoveg");
+
+    function hideWelcome() {
+      welcomeEl.classList.add("hidden");
+    }
+
+    function updateRateUI() {
+      const rounded = Number(rate.toFixed(1));
+      rate = rounded;
+      rateLabel.textContent = `Sebesség: ${rounded.toFixed(1)}x`;
+      speedDownBtn.disabled = rounded <= MIN_RATE;
+      speedUpBtn.disabled = rounded >= MAX_RATE;
+      updateStatus();
+    }
+
+    function updatePlayUI(playing) {
+      isPlaying = playing;
+      toggleBtn.classList.toggle("playing", playing);
+      toggleBtn.setAttribute("aria-pressed", String(playing));
+      playIcon.textContent = playing ? "■" : "▶";
+      playLabel.textContent = playing ? "Állj" : "Indít";
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const stateText = isPlaying ? "Felolvasás" : "Kész";
+      statusText.textContent = `${stateText} · ${rate.toFixed(1)}x`;
+    }
+
+    function stopSpeech() {
+      window.speechSynthesis.cancel();
+      updatePlayUI(false);
+    }
+
+    function startSpeech() {
+      const text = textArea.value.trim();
+      if (!text) return;
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "hu-HU";
+      utter.rate = rate;
+
+      utter.onend = () => updatePlayUI(false);
+      utter.onerror = () => updatePlayUI(false);
+
+      updatePlayUI(true);
+      window.speechSynthesis.speak(utter);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      hideWelcome();
+      if (isPlaying) {
+        stopSpeech();
+      } else {
+        startSpeech();
+      }
+    });
+
+    speedDownBtn.addEventListener("click", () => {
+      rate = Math.max(MIN_RATE, rate - STEP_RATE);
+      updateRateUI();
+    });
+
+    speedUpBtn.addEventListener("click", () => {
+      rate = Math.min(MAX_RATE, rate + STEP_RATE);
+      updateRateUI();
+    });
+
+    welcomeEl.addEventListener("click", hideWelcome);
+    welcomeTimer = setTimeout(hideWelcome, 7000);
+
+    updateRateUI();
+  </script>
+</body>
+</html>
